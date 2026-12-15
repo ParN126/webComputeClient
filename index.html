@@ -1,107 +1,45 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="icon" href="data:;base64,=">
-        <title>Grasshopper Compute Viewer</title>
-        <style>
-          * { box-sizing:border-box }
-          body { margin:0; display:grid; grid-template-columns:310px 1fr; height:100dvh; font:14px/1.5 system-ui,sans-serif; color:#192e36; background:#edf2f4 }
-          aside { padding:24px; background:white; overflow:auto; border-right:1px solid #d6e0e4 }
-          h1 { margin:0 0 22px; font-size:23px; letter-spacing:-.7px }
-          h2 { font-size:15px; margin:0 0 12px }
-          section { border-top:1px solid #dee6ea; padding:18px 0 }
-          label { display:block; margin-top:10px }
-          textarea,input,button,select { font:inherit; width:100%; border:1px solid #c7d4da; border-radius:7px; padding:8px; margin-top:4px; color:inherit }
-          button { background:#fff; cursor:pointer; font-weight:600 }
-          button:hover { border-color:#04776e }
-          button[type=submit] { background:#006e66; color:white; padding:11px; border:none }
-          button:disabled { opacity:.55; cursor:wait }
-          small,output { display:block; color:#536b75; margin-top:9px; overflow-wrap:anywhere }
-          output[data-error=true] { color:#ac321d }
-          .field { display:grid; grid-template-columns:1fr 85px; align-items:center; gap:0 14px }
-          input[type=range] { grid-column:1/-1; accent-color:#007970; padding:0; margin:6px 0 }
-          input[type=checkbox] { width:auto; accent-color:#007970 }
-          textarea { min-height:80px; font:13px monospace }
-          .xyz { display:flex; gap:5px }
-          .xyz label { display:block; min-width:0 }
-          [hidden] { display:none !important }
-          fieldset { border:none; margin:0; padding:0; min-width:0 }
-          #inputs > div { margin-bottom:14px }
-          #outputs { overflow-wrap:anywhere }
-          #outputs small { white-space:pre-wrap; max-height:150px; overflow:auto }
-          button:enabled:hover { background:#e2f2ef; color:#00564e }
-          main { min-width:0; min-height:0; position:relative }
-          canvas { display:block }
-          footer { position:absolute; bottom:14px; left:16px; pointer-events:none; font-size:12px; color:#45616d }
-          @media(max-width:700px) {
-            body { grid-template-columns:1fr; grid-template-rows:40dvh 1fr }
-            input[type=checkbox] { width:auto; accent-color:#007970 }
-          textarea { min-height:80px; font:13px monospace }
-          .xyz { display:flex; gap:5px }
-          .xyz label { display:block; min-width:0 }
-          [hidden] { display:none !important }
-          fieldset { border:none; margin:0; padding:0; min-width:0 }
-          #inputs > div { margin-bottom:14px }
-          #outputs { overflow-wrap:anywhere }
-          #outputs small { white-space:pre-wrap; max-height:150px; overflow:auto }
-          button:enabled:hover { background:#e2f2ef; color:#00564e }
-          main { grid-row:1 }
-            aside { padding:16px }
-          }
-        </style>
-    </head>
-    <body>
-      <aside>
-        <h1>Compute viewer</h1>
-        <form autocomplete="off">
-          <section>
-            <h2>Rhino Compute</h2>
-            <label>Connection<select id="mode"><option value="local">Local</option><option value="remote">Remote</option></select></label>
-            <label>Server URL<input id="server" type="url" required value="http://localhost:6001/" spellcheck="false"></label>
-            <label style="display:none">API key (optional)<input id="key" type="password" autocomplete="off" placeholder="Leave blank for local use"></label>
-            <small>Connection settings reset on reload.</small>
-          </section>
-          <section>
-            <h2>Definition</h2>
-            <label>Choose a .gh or .ghx file<input type="file" id="file" accept=".gh,.ghx"></label>
-            <button type="button" id="discover">Discover inputs</button>
-            <button type="button" id="example">Use bundled example</button>
-            <small id="name">delaunay.gh</small>
-            <small>Discovery and computation send the definition to the selected server.</small>
-          </section>
-          <section>
-            <h2>Inputs</h2>
-            <div id="inputs"></div>
-            <button type="button" id="reset">Reset inputs</button>
-            <label><input id="live" type="checkbox"> Live update</label>
-          </section>
-          <button type="submit" disabled>Compute</button>
-          <output role="status">Loading viewer…</output>
-          <section>
-            <h2>Outputs</h2>
-            <div id="outputs"></div>
-            <button type="button" id="fit">Fit view</button>
-            <label><input type="checkbox" id="wire" checked> Wireframe</label>
-          </section>
-        </form>
-      </aside>
-      <main><footer>Drag to orbit · Scroll to zoom</footer></main>
-        <!-- Import maps polyfill -->
-        <!-- Remove this when import maps will be widely supported -->
-        <script async src="https://unpkg.com/es-module-shims@1.7.0/dist/es-module-shims.js"></script>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | GeoVfx</title>
+  </head>
+  <body style="text-align: center; padding: 0; border: 0; margin: 0;">
+    <canvas id="unity-canvas" width=800 height=450 tabindex="-1" style="width: 800px; height: 450px; background: #231F20"></canvas>
+    <script src="Build/geoVFX.loader.js"></script>
+    <script>
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
 
-        <script type="importmap">
-            {
-                "imports": {
-                    "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
-                    "three/examples/jsm/controls/OrbitControls": "https://unpkg.com/three@0.187.0/examples/jsm/controls/OrbitControls.js",
-                    "rhino3dm":"https://unpkg.com/rhino3dm@9.2.0/rhino3dm.module.min.js"
-                }
-            }
-        </script>
+        var canvas = document.querySelector("#unity-canvas");
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        canvas.style.position = "fixed";
 
-        <script type="module" src="script.js?v=a385a4562e"></script>
-    </body>
+        document.body.style.textAlign = "left";
+
+      }
+
+      createUnityInstance(document.querySelector("#unity-canvas"), {
+        arguments: [],
+        dataUrl: "Build/geoVFX.data",
+        frameworkUrl: "Build/geoVFX.framework.js",
+        codeUrl: "Build/geoVFX.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "GeoVfx",
+        productVersion: "0.1",
+        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
+      }).then((unityInstance) => {
+      }).catch((message) => {
+        alert(message);
+      });
+    </script>
+  </body>
 </html>
